@@ -1,0 +1,46 @@
+# -*- mode: ruby -*-
+# Clúster Kubernetes (1 máster + 2 workers) con kubeadm, containerd y Flannel.
+# Uso:  vagrant up        (crea y configura las 3 VMs en orden: máster -> worker1 -> worker2)
+#       vagrant ssh k8s-master
+#       vagrant destroy -f (borra todo)
+#
+# Identificador del grupo (se añade al nombre de las VMs en VirtualBox):
+#   Linux/macOS:  CDA_ID=CDA_G01_ABC vagrant up
+#   Windows PS:   $env:CDA_ID="CDA_G01_ABC"; vagrant up
+
+ID  = ENV.fetch("CDA_ID", "CDA_K8S")
+BOX = "bento/ubuntu-24.04"
+
+NODES = [
+  { name: "k8s-master",  ip: "192.168.56.10", cpus: 2, mem: 2048, role: "master" },
+  { name: "k8s-worker1", ip: "192.168.56.11", cpus: 2, mem: 2048, role: "worker" },
+  { name: "k8s-worker2", ip: "192.168.56.12", cpus: 2, mem: 2048, role: "worker" },
+]
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.box_check_update = false
+
+  NODES.each do |n|
+    config.vm.define n[:name] do |node|
+      node.vm.hostname = n[:name]
+      node.vm.network "private_network", ip: n[:ip]
+
+      node.vm.provider "virtualbox" do |vb|
+        vb.name   = "#{n[:name]}_#{ID}"
+        vb.cpus   = n[:cpus]
+        vb.memory = n[:mem]
+      end
+
+      # Configuración común a los 3 nodos (swap, kernel, containerd, kubeadm...)
+      node.vm.provision "shell", path: "scripts/comun.sh", args: [n[:ip]]
+
+      # Configuración específica de cada rol
+      if n[:role] == "master"
+        node.vm.provision "shell", path: "scripts/master.sh", args: [n[:ip]]
+      else
+        node.vm.provision "shell", path: "scripts/worker.sh"
+      end
+    end
+  end
+end
