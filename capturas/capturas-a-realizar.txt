@@ -1,0 +1,16 @@
+Captura	Qué debe verse
+01-nodos-ready.png	kubectl get nodes -o wide con los 3 nodos en Ready (ya la tenéis)
+01b-pods-sistema.png	kubectl get pods -A -o wide y kubectl top nodes
+02-app-desplegada.png	Pods repartidos, respuestas OK! y logs de ambos Pods
+02b-nodeport-todos-los-nodos.png	(opcional) curl a las IPs .10, .11 y .12
+03-escalado-manual.png	6 réplicas repartidas entre los workers
+04-hpa-subiendo.png	kubectl get hpa php-apache -w con la CPU por encima del objetivo y las réplicas aumentando
+05-pods-escalados.png	kubectl get pods -o wide con las réplicas creadas por el HPA
+06-hpa-bajando.png	(opcional) el HPA reduciendo réplicas al parar la carga
+07-fallo-pod.png	Borrado de un Pod y creación inmediata de otro
+08a-nodo-caido-notready.png	kubectl get nodes con k8s-worker2 en NotReady
+08b-pods-reprogramados.png	Pods recreados en el otro worker tras el tiempo de tolerancia
+08c-app-sigue-respondiendo.png	curl al NodePort del nodo vivo con respuesta OK!
+09-nodo-recuperado.png	Tras vagrant up k8s-worker2, de nuevo los 3 nodos en Ready
+10-drain-worker1.png	Resultado de kubectl drain con los Pods movidos a worker2
+11-master-caido.png	(opcional) kubectl sin respuesta y la app sirviendo igualmente
