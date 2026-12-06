@@ -27,4 +27,4 @@ Otros comandos
   vagrant halt                 apagar las VMs
   vagrant destroy -f           borrar las VMs
 
-Nota: si se editan los scripts en Windows, deben guardarse con finales de línea LF (no CRLF).
+
